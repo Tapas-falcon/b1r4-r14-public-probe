@@ -1,0 +1,33 @@
+name: B1R4-R14 self-hosted channel probe
+on:
+  workflow_dispatch:
+    inputs:
+      probe:
+        description: 'probe'
+        required: false
+        default: 'probe'
+permissions:
+  contents: write
+jobs:
+  mac:
+    runs-on: [self-hosted, macOS]
+    timeout-minutes: 8
+    steps:
+      - name: probe
+        run: |
+          echo "MAC_ALIVE=1" >> probe-mac.txt
+          echo "RUNNER=$RUNNER_NAME" >> probe-mac.txt
+          git config user.name "adam-bot"; git config user.email "adam-bot@local"
+          git add probe-mac.txt; git commit -m "mac probe" || true
+          git push origin HEAD:$GITHUB_REF_NAME
+  win:
+    runs-on: [self-hosted, Windows]
+    timeout-minutes: 8
+    steps:
+      - name: probe
+        run: |
+          echo "WIN_ALIVE=1" >> probe-win.txt
+          echo "RUNNER=$RUNNER_NAME" >> probe-win.txt
+          git config user.name "adam-bot"; git config user.email "adam-bot@local"
+          git add probe-win.txt; git commit -m "win probe" || true
+          git push origin HEAD:$GITHUB_REF_NAME
