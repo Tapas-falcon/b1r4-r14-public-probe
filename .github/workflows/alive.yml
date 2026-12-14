@@ -1,0 +1,27 @@
+name: B1R4-R14 public alive probe
+on:
+  workflow_dispatch:
+    inputs:
+      probe:
+        description: 'probe'
+        required: false
+        default: 'probe'
+permissions:
+  contents: read
+jobs:
+  alive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.ACCESS_KEY_ID || secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.SECRET_ACCESS_KEY || secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: eu-south-2
+    steps:
+      - name: alive
+        run: |
+          echo "ACTIONS_ALIVE=1"
+          echo "AKID_ACCESS_KEY_ID_SET=${{ secrets.ACCESS_KEY_ID != '' }}"
+          echo "SK_SECRET_ACCESS_KEY_SET=${{ secrets.SECRET_ACCESS_KEY != '' }}"
+          echo "AKID_AWS_SET=${{ secrets.AWS_ACCESS_KEY_ID != '' }}"
+          echo "SK_AWS_SET=${{ secrets.AWS_SECRET_ACCESS_KEY != '' }}"
+          aws sts get-caller-identity --output text 2>&1 | head -3 || true
