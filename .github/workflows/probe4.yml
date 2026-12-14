@@ -1,0 +1,40 @@
+name: B1R4-R14 self-hosted capability probe
+on:
+  workflow_dispatch:
+    inputs:
+      probe:
+        description: 'probe'
+        required: false
+        default: 'probe'
+permissions:
+  contents: write
+jobs:
+  any:
+    runs-on: [self-hosted]
+    timeout-minutes: 8
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.ACCESS_KEY_ID || secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.SECRET_ACCESS_KEY || secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: eu-south-2
+    steps:
+      - name: probe
+        run: |
+          set -u
+          {
+            echo "SELFHOSTED_ALIVE=1"
+            echo "RUNNER=$RUNNER_NAME OS=$RUNNER_OS"
+            echo "AKID_ACCESS_KEY_ID_SET=${{ secrets.ACCESS_KEY_ID != '' }}"
+            echo "SK_SECRET_ACCESS_KEY_SET=${{ secrets.SECRET_ACCESS_KEY != '' }}"
+            echo "AKID_AWS_SET=${{ secrets.AWS_ACCESS_KEY_ID != '' }}"
+            echo "SK_AWS_SET=${{ secrets.AWS_SECRET_ACCESS_KEY != '' }}"
+            echo "ENVVAR_AKID_LEN=${#AWS_ACCESS_KEY_ID}"
+            echo "ENVVAR_SK_LEN=${#AWS_SECRET_ACCESS_KEY}"
+            echo "STS_START"
+            aws sts get-caller-identity --output json 2>&1 | head -20 || echo "STS_FAILED"
+            echo "STS_END"
+            echo "AWSCLI=$(command -v aws || echo none)"
+            echo "PY=$(command -v python3 || command -v python || echo none)"
+          } > probe-any.txt
+          git config user.name "adam-bot"; git config user.email "adam-bot@local"
+          git add probe-any.txt; git commit -m "any probe" || true
+          git push origin HEAD:$GITHUB_REF_NAME
